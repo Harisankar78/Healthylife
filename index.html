@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Healthy Life — Vitamins & Minerals Advisor</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"/>
+<style>
+:root{
+  --green:#1D9E75;--green-dark:#0F6E56;--green-light:#E1F5EE;--green-mid:#5DCAA5;--green-deep:#085041;
+  --bg:#F4F7F4;--surface:#ffffff;--surface2:#F0F4F1;--surface3:#E8EFE9;
+  --text:#1a1f1a;--text2:#4a5a4a;--text3:#7a8a7a;
+  --border:rgba(0,0,0,0.09);--border2:rgba(0,0,0,0.15);
+  --radius:10px;--radius-lg:16px;--radius-xl:22px;
+  --header-h:76px;--tab-h:52px;--input-h:90px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0f1410;--surface:#1a211a;--surface2:#212b21;--surface3:#283028;
+    --text:#e8f0e8;--text2:#9aaa9a;--text3:#6a7a6a;
+    --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+    --green-light:#0a2e1e;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text)}
+
+/* ── FIXED HEADER ── */
+.app-header{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:var(--header-h);
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 24px;gap:14px;
+}
+.logo-mark{
+  width:48px;height:48px;border-radius:14px;
+  background:linear-gradient(135deg,#1D9E75,#085041);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.logo-mark svg{width:30px;height:30px}
+.brand{flex:1;min-width:0}
+.brand-name{font-size:19px;font-weight:700;color:var(--text);letter-spacing:-0.3px;line-height:1.15;white-space:nowrap}
+.brand-tag{font-size:12px;color:var(--text3);margin-top:1px;white-space:nowrap}
+.brand-tag strong{color:var(--green);font-weight:600}
+.header-badge{
+  display:flex;align-items:center;gap:7px;
+  padding:8px 14px;border-radius:var(--radius);
+  background:var(--green-light);border:1.5px solid var(--green-mid);
+  flex-shrink:0;
+}
+.h-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.h-label{font-size:12px;font-weight:600;color:var(--green-deep)}
+
+/* ── FIXED TABS ── */
+.tab-bar{
+  position:fixed;top:var(--header-h);left:0;right:0;z-index:190;
+  height:var(--tab-h);
+  display:flex;
+  background:var(--surface);
+  border-bottom:2px solid var(--border);
+  padding:0 24px;
+}
+.tab{
+  padding:0 24px;height:100%;font-size:14px;font-weight:600;
+  color:var(--text3);cursor:pointer;
+  border-bottom:3px solid transparent;
+  display:flex;align-items:center;gap:8px;
+  transition:all 0.2s;user-select:none;
+}
+.tab i{font-size:18px}
+.tab:hover{color:var(--text2)}
+.tab.active{color:var(--green);border-bottom-color:var(--green)}
+
+/* ── FIXED INPUT BAR ── */
+.input-bar{
+  position:fixed;bottom:0;left:0;right:0;z-index:190;
+  background:var(--surface);
+  border-top:2px solid var(--border);
+  padding:12px 24px 16px;
+}
+.input-inner{
+  max-width:860px;margin:0 auto;
+  display:flex;gap:10px;align-items:flex-end;
+  background:var(--surface2);
+  border:2px solid var(--border2);
+  border-radius:var(--radius-xl);
+  padding:10px 10px 10px 18px;
+  transition:border-color 0.2s;
+}
+.input-inner:focus-within{border-color:var(--green)}
+.input-inner textarea{
+  flex:1;font-size:15px;font-weight:500;
+  padding:6px 0;border:none;background:transparent;
+  color:var(--text);resize:none;height:36px;
+  font-family:inherit;line-height:1.5;max-height:120px;
+}
+.input-inner textarea:focus{outline:none}
+.input-inner textarea::placeholder{color:var(--text3);font-weight:400}
+.send-btn{
+  width:40px;height:40px;border-radius:12px;
+  background:var(--green);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  transition:background 0.2s;
+}
+.send-btn:hover{background:var(--green-dark)}
+.send-btn:disabled{opacity:0.35;cursor:not-allowed}
+.send-btn i{color:white;font-size:20px}
+.input-hint{
+  max-width:860px;margin:6px auto 0;
+  font-size:11px;color:var(--text3);text-align:center;
+}
+
+/* ── SCROLLABLE PANELS ── */
+.panel-wrap{
+  position:fixed;
+  top:calc(var(--header-h) + var(--tab-h));
+  bottom:var(--input-h);
+  left:0;right:0;
+  overflow:hidden;
+}
+.panel{display:none;height:100%;overflow-y:auto;background:var(--bg)}
+.panel.active{display:block}
+
+/* ── FORM PANEL ── */
+.form-inner{padding:32px 24px;max-width:900px;margin:0 auto}
+.sec-label{
+  font-size:12px;font-weight:700;color:var(--text);
+  letter-spacing:0.06em;text-transform:uppercase;
+  margin:26px 0 10px;
+  display:flex;align-items:center;gap:8px;
+}
+.sec-label:first-child{margin-top:0}
+.sec-label i{font-size:17px;color:var(--green)}
+.sec-label .hint{font-size:11px;font-weight:500;color:var(--text3);text-transform:none;letter-spacing:0}
+
+.og{display:grid;gap:10px}
+.c2{grid-template-columns:repeat(2,1fr)}
+.c3{grid-template-columns:repeat(3,1fr)}
+.c4{grid-template-columns:repeat(4,1fr)}
+
+.ob{
+  padding:13px 10px;font-size:13px;font-weight:600;
+  border-radius:var(--radius);border:1.5px solid var(--border2);
+  background:var(--surface);color:var(--text2);
+  cursor:pointer;text-align:center;transition:all 0.15s;
+  display:flex;align-items:center;justify-content:center;gap:7px;line-height:1.3;
+}
+.ob i{font-size:17px;flex-shrink:0}
+.ob:hover{border-color:var(--green);color:var(--green-dark);background:var(--green-light)}
+.ob.sel{background:var(--green);border-color:var(--green);color:white}
+.ob.sel i{color:white}
+
+.fi{
+  width:100%;font-size:14px;font-weight:500;
+  padding:13px 16px;border-radius:var(--radius);
+  border:1.5px solid var(--border2);
+  background:var(--surface);color:var(--text);font-family:inherit;
+  transition:border 0.2s;
+}
+.fi:focus{outline:none;border-color:var(--green)}
+.fi::placeholder{color:var(--text3);font-weight:400}
+
+.sub-btn{
+  width:100%;margin-top:24px;
+  padding:15px;font-size:15px;font-weight:700;
+  border-radius:var(--radius-lg);border:none;
+  background:var(--green);color:white;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:background 0.2s;
+}
+.sub-btn:hover{background:var(--green-dark)}
+.sub-btn i{font-size:19px}
+
+/* ── CHAT PANEL ── */
+.chat-inner{
+  padding:28px 24px;
+  max-width:900px;margin:0 auto;
+  display:flex;flex-direction:column;gap:18px;
+}
+.msg-row{display:flex;gap:12px;align-items:flex-start}
+.msg-row.u{flex-direction:row-reverse}
+.av{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;
+}
+.av.ai{background:linear-gradient(135deg,#1D9E75,#085041)}
+.av.ai svg{width:20px;height:20px}
+.av.me{background:var(--surface3);color:var(--text2);border:1.5px solid var(--border2)}
+.av.me i{font-size:17px}
+
+.bub{
+  max-width:78%;padding:15px 18px;
+  border-radius:var(--radius-lg);
+  font-size:15px;line-height:1.8;color:var(--text);
+}
+.bub.ai{background:var(--surface);border:1px solid var(--border);border-top-left-radius:4px}
+.bub.me{background:var(--green);color:white;border-top-right-radius:4px;font-size:14px;line-height:1.65}
+.bub.err{background:#fff5f5;color:#b83232;border:1px solid #f5c6c6;border-top-left-radius:4px}
+@media(prefers-color-scheme:dark){.bub.err{background:#2d0f0f;color:#f09595;border-color:#5a2020}}
+
+.resp-section{margin:14px 0 5px;font-size:15px;font-weight:700;color:var(--green-dark);display:flex;align-items:center;gap:6px}
+.resp-section:first-child{margin-top:0}
+.resp-body{font-size:15px;line-height:1.85;color:var(--text)}
+.resp-li{display:flex;gap:8px;margin:4px 0}
+.resp-li-dot{color:var(--green);font-weight:700;flex-shrink:0;margin-top:3px;font-size:16px}
+@media(min-width:860px){
+  .resp-section{font-size:16px}
+  .resp-body{font-size:16px}
+  .bub{padding:18px 22px}
+}
+
+.typing{display:flex;gap:6px;align-items:center;padding:4px 0}
+.dot{width:7px;height:7px;background:var(--green-mid);border-radius:50%;animation:bop 1s infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes bop{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-7px)}}
+
+/* welcome state */
+.welcome-wrap{text-align:center;padding:20px 0 16px}
+.welcome-logo{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,#1D9E75,#085041);display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px}
+.welcome-logo svg{width:38px;height:38px}
+.welcome-title{font-size:22px;font-weight:700;color:var(--text);margin-bottom:6px}
+.welcome-sub{font-size:14px;color:var(--text3);max-width:440px;margin:0 auto;line-height:1.6}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:20px 0 8px}
+.card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-lg);padding:16px 14px;cursor:pointer;transition:all 0.18s;text-align:left}
+.card:hover{border-color:var(--green);background:var(--green-light)}
+.card-icon{font-size:24px;color:var(--green);margin-bottom:8px}
+.card-title{font-size:13px;font-weight:700;color:var(--text);margin-bottom:3px}
+.card-desc{font-size:12px;color:var(--text3);line-height:1.5}
+
+/* footer */
+.app-footer{
+  position:fixed;bottom:0;left:0;right:0;z-index:180;
+  background:var(--surface);
+  border-top:1px solid var(--border);
+  padding:5px 24px;
+  font-size:10px;color:var(--text3);text-align:center;
+}
+
+/* responsive */
+@media(max-width:640px){
+  :root{--header-h:64px;--tab-h:48px;--input-h:84px}
+  .app-header{padding:0 16px}
+  .tab-bar{padding:0 8px}
+  .tab{padding:0 16px;font-size:13px}
+  .form-inner,.chat-inner{padding:20px 16px}
+  .input-bar{padding:10px 14px 12px}
+  .brand-name{font-size:17px}
+  .c4{grid-template-columns:repeat(2,1fr)}
+  .c3{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:380px){
+  .c2{grid-template-columns:1fr}
+  .c3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- FIXED HEADER -->
+<header class="app-header">
+  <div class="logo-mark">
+    <svg viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="15" cy="11" r="6" stroke="white" stroke-width="2" fill="none"/>
+      <circle cx="15" cy="10" r="2.2" fill="white" opacity="0.9"/>
+      <path d="M15 17 L15 29" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M15 21 C15 21 10.5 18.5 8.5 15.5" stroke="white" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+      <path d="M15 24.5 C15 24.5 19 22 21.5 19" stroke="white" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+      <path d="M12 8.5 C11 6.5 12 4.5 13.5 4" stroke="white" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+      <path d="M18 8.5 C19 6.5 18 4.5 16.5 4" stroke="white" stroke-width="1.2" stroke-linecap="round" opacity="0.55"/>
+    </svg>
+  </div>
+  <div class="brand">
+    <div class="brand-name">Healthy Life</div>
+    <div class="brand-tag"><strong>Vitamins &amp; Minerals Advisor</strong> &nbsp;·&nbsp; by iCreators</div>
+  </div>
+  <div class="header-badge">
+    <div class="h-dot"></div>
+    <span class="h-label">AI Ready</span>
+  </div>
+</header>
+
+<!-- FIXED TABS -->
+<div class="tab-bar">
+  <div class="tab active" id="tab-form" onclick="goTab('form')">
+    <i class="ti ti-clipboard-list" aria-hidden="true"></i>My profile
+  </div>
+  <div class="tab" id="tab-chat" onclick="goTab('chat')">
+    <i class="ti ti-message-circle" aria-hidden="true"></i>Ask anything
+  </div>
+</div>
+
+<!-- SCROLLABLE CONTENT AREA -->
+<div class="panel-wrap">
+
+  <!-- PROFILE PANEL -->
+  <div class="panel active" id="panel-form">
+    <div class="form-inner">
+
+      <div class="sec-label"><i class="ti ti-user-circle" aria-hidden="true"></i>Age group</div>
+      <div class="og c3">
+        <button class="ob" onclick="tog(this,'age','Under 30')" data-g="age"><i class="ti ti-mood-smile" aria-hidden="true"></i>Under 30</button>
+        <button class="ob" onclick="tog(this,'age','30–50')" data-g="age"><i class="ti ti-mood-happy" aria-hidden="true"></i>30 – 50</button>
+        <button class="ob" onclick="tog(this,'age','Over 50')" data-g="age"><i class="ti ti-mood-wrrr" aria-hidden="true"></i>Over 50</button>
+      </div>
+
+      <div class="sec-label"><i class="ti ti-gender-bigender" aria-hidden="true"></i>Biological sex</div>
+      <div class="og c3">
+        <button class="ob" onclick="tog(this,'sex','Male')" data-g="sex"><i class="ti ti-mars" aria-hidden="true"></i>Male</button>
+        <button class="ob" onclick="tog(this,'sex','Female')" data-g="sex"><i class="ti ti-venus" aria-hidden="true"></i>Female</button>
+        <button class="ob" onclick="tog(this,'sex','Other')" data-g="sex"><i class="ti ti-gender-bigender" aria-hidden="true"></i>Other</button>
+      </div>
+
+      <div class="sec-label"><i class="ti ti-sparkles" aria-hidden="true"></i>Life stage</div>
+      <div class="og c4">
+        <button class="ob" onclick="tog(this,'life','Pregnant')" data-g="life"><i class="ti ti-baby-carriage" aria-hidden="true"></i>Pregnant</button>
+        <button class="ob" onclick="tog(this,'life','Breastfeeding')" data-g="life"><i class="ti ti-heart" aria-hidden="true"></i>Breastfeeding</button>
+        <button class="ob" onclick="tog(this,'life','Menopause')" data-g="life"><i class="ti ti-flame" aria-hidden="true"></i>Menopause</button>
+        <button class="ob" onclick="tog(this,'life','None')" data-g="life"><i class="ti ti-circle-check" aria-hidden="true"></i>None</button>
+      </div>
+
+      <div class="sec-label"><i class="ti ti-salad" aria-hidden="true"></i>Diet pattern</div>
+      <div class="og c4">
+        <button class="ob" onclick="tog(this,'diet','Omnivore')" data-g="diet"><i class="ti ti-meat" aria-hidden="true"></i>Omnivore</button>
+        <button class="ob" onclick="tog(this,'diet','Vegetarian')" data-g="diet"><i class="ti ti-plant" aria-hidden="true"></i>Vegetarian</button>
+        <button class="ob" onclick="tog(this,'diet','Vegan')" data-g="diet"><i class="ti ti-leaf" aria-hidden="true"></i>Vegan</button>
+        <button class="ob" onclick="tog(this,'diet','Keto / low-carb')" data-g="diet"><i class="ti ti-droplet" aria-hidden="true"></i>Keto</button>
+      </div>
+
+      <div class="sec-label"><i class="ti ti-activity" aria-hidden="true"></i>Current symptoms <span class="hint">— select all that apply</span></div>
+      <div class="og c4">
+        <button class="ob multi" onclick="togM(this,'sym','Fatigue and low energy')"><i class="ti ti-battery-low" aria-hidden="true"></i>Fatigue</button>
+        <button class="ob multi" onclick="togM(this,'sym','Hair loss')"><i class="ti ti-cut" aria-hidden="true"></i>Hair loss</button>
+        <button class="ob multi" onclick="togM(this,'sym','Brittle nails')"><i class="ti ti-hand-stop" aria-hidden="true"></i>Brittle nails</button>
+        <button class="ob multi" onclick="togM(this,'sym','Muscle cramps')"><i class="ti ti-bolt" aria-hidden="true"></i>Muscle cramps</button>
+        <button class="ob multi" onclick="togM(this,'sym','Low mood or depression')"><i class="ti ti-mood-sad" aria-hidden="true"></i>Low mood</button>
+        <button class="ob multi" onclick="togM(this,'sym','Poor sleep or insomnia')"><i class="ti ti-moon" aria-hidden="true"></i>Poor sleep</button>
+        <button class="ob multi" onclick="togM(this,'sym','Bone or joint pain')"><i class="ti ti-bone" aria-hidden="true"></i>Bone or joint pain</button>
+        <button class="ob multi" onclick="togM(this,'sym','Frequent infections')"><i class="ti ti-shield" aria-hidden="true"></i>Frequent illness</button>
+        <button class="ob multi" onclick="togM(this,'sym','Skin rashes or dryness')"><i class="ti ti-eye" aria-hidden="true"></i>Skin issues</button>
+        <button class="ob multi" onclick="togM(this,'sym','Tingling or numbness')"><i class="ti ti-hand-finger" aria-hidden="true"></i>Tingling</button>
+        <button class="ob multi" onclick="togM(this,'sym','Digestive problems or bloating')"><i class="ti ti-stomach" aria-hidden="true"></i>Digestive issues</button>
+        <button class="ob multi" onclick="togM(this,'sym','Brain fog or poor concentration')"><i class="ti ti-brain" aria-hidden="true"></i>Brain fog</button>
+      </div>
+
+      <div class="sec-label"><i class="ti ti-target" aria-hidden="true"></i>Health goals <span class="hint">— select all that apply</span></div>
+      <div class="og c4">
+        <button class="ob multi" onclick="togM(this,'goal','More energy and vitality')"><i class="ti ti-sun" aria-hidden="true"></i>More energy</button>
+        <button class="ob multi" onclick="togM(this,'goal','Stronger immunity')"><i class="ti ti-shield-check" aria-hidden="true"></i>Immunity</button>
+        <button class="ob multi" onclick="togM(this,'goal','Bone and joint health')"><i class="ti ti-bone" aria-hidden="true"></i>Bone health</button>
+        <button class="ob multi" onclick="togM(this,'goal','Brain focus and memory')"><i class="ti ti-brain" aria-hidden="true"></i>Brain and focus</button>
+        <button class="ob multi" onclick="togM(this,'goal','Healthy skin hair and nails')"><i class="ti ti-sparkles" aria-hidden="true"></i>Skin and hair</button>
+        <button class="ob multi" onclick="togM(this,'goal','Better sleep and recovery')"><i class="ti ti-zzz" aria-hidden="true"></i>Better sleep</button>
+        <button class="ob multi" onclick="togM(this,'goal','Healthy weight and metabolism')"><i class="ti ti-scale" aria-hidden="true"></i>Weight</button>
+        <button class="ob multi" onclick="togM(this,'goal','Hormone and mood balance')"><i class="ti ti-wave-sine" aria-hidden="true"></i>Hormones</button>
+      </div>
+
+      <div class="sec-label"><i class="ti ti-smoking-no" aria-hidden="true"></i>Smoking status</div>
+      <div class="og c3">
+        <button class="ob" onclick="tog(this,'smoke','Current smoker')" data-g="smoke"><i class="ti ti-check" aria-hidden="true"></i>Smoker</button>
+        <button class="ob" onclick="tog(this,'smoke','Non-smoker')" data-g="smoke"><i class="ti ti-x" aria-hidden="true"></i>Non-smoker</button>
+        <button class="ob" onclick="tog(this,'smoke','Ex-smoker')" data-g="smoke"><i class="ti ti-clock" aria-hidden="true"></i>Ex-smoker</button>
+      </div>
+
+      <div class="sec-label"><i class="ti ti-pill" aria-hidden="true"></i>Medications or health conditions <span class="hint">— optional</span></div>
+      <input class="fi" type="text" id="meds" placeholder="e.g. metformin, warfarin, omeprazole, thyroid medication..."/>
+
+      <div class="sec-label"><i class="ti ti-stack-2" aria-hidden="true"></i>Current supplements <span class="hint">— optional</span></div>
+      <input class="fi" type="text" id="supps" placeholder="e.g. Vitamin D 2000 IU, zinc 50mg, iron 18mg, fish oil..."/>
+
+      <button class="sub-btn" onclick="submitForm()">
+        <i class="ti ti-sparkles" aria-hidden="true"></i>Get my personalised nutrition advice
+      </button>
+      <div style="height:20px"></div>
+    </div>
+  </div>
+
+  <!-- CHAT PANEL -->
+  <div class="panel" id="panel-chat">
+    <div class="chat-inner" id="msgs">
+      <div class="welcome-wrap">
+        <div class="welcome-logo">
+          <svg viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="15" cy="11" r="6" stroke="white" stroke-width="2" fill="none"/>
+            <circle cx="15" cy="10" r="2.2" fill="white" opacity="0.9"/>
+            <path d="M15 17 L15 29" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M15 21 C15 21 10.5 18.5 8.5 15.5" stroke="white" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+            <path d="M15 24.5 C15 24.5 19 22 21.5 19" stroke="white" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+          </svg>
+        </div>
+        <div class="welcome-title">How can I help you today?</div>
+        <div class="welcome-sub">Ask me anything about vitamins, minerals, food sources, supplement timing, or drug interactions — or fill in your profile for a personalised assessment.</div>
+      </div>
+      <div class="cards">
+        <div class="card" onclick="quick('I feel tired all the time and my hair is falling out. What could I be deficient in?')"><div class="card-icon"><i class="ti ti-battery-low" aria-hidden="true"></i></div><div class="card-title">Fatigue & hair loss</div><div class="card-desc">Find deficiencies causing low energy and hair thinning</div></div>
+        <div class="card" onclick="quick('I take Vitamin D every day. What else should I take with it for best results?')"><div class="card-icon"><i class="ti ti-sun" aria-hidden="true"></i></div><div class="card-title">Vitamin D stack</div><div class="card-desc">What to pair with Vitamin D for maximum benefit</div></div>
+        <div class="card" onclick="quick('I am vegan. What vitamins and minerals must I supplement?')"><div class="card-icon"><i class="ti ti-leaf" aria-hidden="true"></i></div><div class="card-title">Vegan nutrition</div><div class="card-desc">Essential supplements for a plant-based diet</div></div>
+        <div class="card" onclick="quick('I am 8 weeks pregnant. What should I take and what should I avoid?')"><div class="card-icon"><i class="ti ti-baby-carriage" aria-hidden="true"></i></div><div class="card-title">Pregnancy nutrition</div><div class="card-desc">What to take and avoid during pregnancy</div></div>
+        <div class="card" onclick="quick('I have muscle cramps at night and trouble sleeping. What minerals could I be low in?')"><div class="card-icon"><i class="ti ti-bolt" aria-hidden="true"></i></div><div class="card-title">Cramps & poor sleep</div><div class="card-desc">Minerals behind night cramps and insomnia</div></div>
+        <div class="card" onclick="quick('I take metformin for diabetes. What nutritional issues should I watch for?')"><div class="card-icon"><i class="ti ti-pill" aria-hidden="true"></i></div><div class="card-title">Metformin & nutrition</div><div class="card-desc">Drug-nutrient interactions to know about</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FIXED INPUT BAR -->
+<div class="input-bar">
+  <div class="input-inner">
+    <textarea id="inp" placeholder="Ask about vitamins, minerals, symptoms, food sources, interactions..." onkeydown="hk(event)"></textarea>
+    <button class="send-btn" id="sendBtn" onclick="sendChat()" aria-label="Send message">
+      <i class="ti ti-arrow-up" aria-hidden="true"></i>
+    </button>
+  </div>
+  <div class="input-hint">Evidence-based nutrition advice &nbsp;·&nbsp; Not medical advice &nbsp;·&nbsp; Always consult your doctor &nbsp;·&nbsp; &copy; 2025 iCreators</div>
+</div>
+
+<script>
+const SYS=`You are the Healthy Life Vitamins and Minerals Advisor by iCreators — a professional evidence-based clinical nutrition advisor with deep expertise in all 13 essential vitamins and 14 essential minerals.
+
+RESPONSE FORMAT RULES — follow exactly:
+- Use plain text only, no markdown symbols like asterisks or hash signs
+- Write section headings in ALL CAPS followed by a colon on their own line, e.g.: LIKELY DEFICIENCIES:
+- Under each heading write clear full sentences
+- For list items use a dash and space: - Item text here
+- Leave one blank line between sections
+- Keep responses between 280 and 450 words
+- Be specific, practical, and actionable
+
+CRITICAL SAFETY RULES — always enforce:
+- Never treat anaemia with folate without first checking B12 — neurological damage progresses silently and is irreversible
+- Never recommend iron to men or post-menopausal women without confirmed deficiency via ferritin blood test
+- Always flag Vitamin K and high-dose Vitamin E interactions for anyone on warfarin
+- Zinc over 25mg per day long term: always co-supplement copper at 2mg per day
+- Biotin over 1mg per day: stop 48 to 72 hours before blood tests — causes false thyroid and troponin results
+- Vitamin D: always recommend alongside Magnesium and Vitamin K2
+- Smokers: never recommend high-dose beta-carotene — increases lung cancer risk significantly
+- Pregnancy: Vitamin A retinol maximum 3000 mcg per day; iodine and folate are critical
+- Always recommend lab testing before supplementing iron, Vitamin D, B12, or zinc
+- End every response reminding the user to consult a doctor before starting any supplement
+
+KEY INTERACTIONS: Iron+VitC take together triples absorption; Iron+Calcium separate 2-4h blocks 60 percent; Iron+coffee separate 1h tannins block 60-70 percent; Zinc+Copper antagonists high zinc depletes copper; VitD+Mg+K2 essential trio always together; High VitE+Warfarin contraindicated; Folate+B12 always check both; Metformin depletes B12 monitor annually; PPIs long term deplete Mg and B12
+
+FOOD SOURCES: B12 only in animal foods or fortified — vegans must supplement; Iron haem: oysters clams liver beef; Iron non-haem: lentils spinach tofu always pair with VitC; Mg: pumpkin seeds almonds dark chocolate spinach; VitD: cod liver oil salmon fortified milk sunlight; Zinc: oysters beef crab pumpkin seeds; Calcium: sardines with bones yoghurt milk kale; Folate: edamame lentils spinach asparagus; Selenium: 1-2 Brazil nuts max per day; Iodine: iodised salt cod milk — sea salt NOT iodised`;
+
+let history=[],busy=false;
+const st={age:null,sex:null,life:null,diet:null,smoke:null,sym:[],goal:[]};
+
+const LOGO='<svg width="20" height="20" viewBox="0 0 30 30" fill="none"><circle cx="15" cy="11" r="6" stroke="white" stroke-width="2" fill="none"/><circle cx="15" cy="10" r="2.2" fill="white" opacity="0.9"/><path d="M15 17 L15 29" stroke="white" stroke-width="2.2" stroke-linecap="round"/><path d="M15 21 C15 21 10.5 18.5 8.5 15.5" stroke="white" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/><path d="M15 24.5 C15 24.5 19 22 21.5 19" stroke="white" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/></svg>';
+
+function goTab(t){
+  ['form','chat'].forEach(id=>{
+    document.getElementById('tab-'+id).classList.toggle('active',id===t);
+    document.getElementById('panel-'+id).classList.toggle('active',id===t);
+  });
+  if(t==='chat') scrollBottom();
+}
+
+function tog(el,g,v){
+  document.querySelectorAll(`[data-g="${g}"]`).forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel'); st[g]=v;
+}
+function togM(el,g,v){
+  el.classList.toggle('sel');
+  if(!st[g])st[g]=[];
+  const i=st[g].indexOf(v);
+  if(i>-1)st[g].splice(i,1); else st[g].push(v);
+}
+
+function buildCtx(){
+  const p=[];
+  if(st.age)p.push('Age group: '+st.age);
+  if(st.sex)p.push('Biological sex: '+st.sex);
+  if(st.life&&st.life!=='None')p.push('Life stage: '+st.life);
+  if(st.diet)p.push('Diet pattern: '+st.diet);
+  if(st.smoke)p.push('Smoking: '+st.smoke);
+  if(st.sym&&st.sym.length)p.push('Current symptoms: '+st.sym.join(', '));
+  if(st.goal&&st.goal.length)p.push('Health goals: '+st.goal.join(', '));
+  const m=document.getElementById('meds').value.trim();if(m)p.push('Medications or conditions: '+m);
+  const s=document.getElementById('supps').value.trim();if(s)p.push('Current supplements: '+s);
+  return p.join('\n');
+}
+
+function submitForm(){
+  const ctx=buildCtx();
+  if(!ctx){alert('Please select at least one option in your profile first.');return;}
+  const prompt='Please give me a full personalised vitamins and minerals assessment based on my health profile:\n\n'+ctx+'\n\nInclude: likely deficiencies, priority food sources, specific supplement recommendations with forms and dosing, key interactions to watch, and recommended lab tests.';
+  goTab('chat');
+  setTimeout(()=>dispatch(prompt),120);
+}
+
+function hk(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
+function sendChat(){const t=document.getElementById('inp').value.trim();if(!t||busy)return;document.getElementById('inp').value='';dispatch(t);}
+function quick(t){goTab('chat');setTimeout(()=>dispatch(t),120);}
+
+function scrollBottom(){
+  const el=document.getElementById('panel-chat');
+  if(el)el.scrollTop=el.scrollHeight;
+}
+
+function fmt(text){
+  const lines=text.split('\n');let html='';
+  for(const l of lines){
+    const tr=l.trim();
+    if(!tr){html+='<div style="height:8px"></div>';continue;}
+    if(/^[A-Z][A-Z\s&\/\-]{3,}:/.test(tr)){
+      html+=`<div class="resp-section"><i class="ti ti-chevron-right" style="font-size:13px;color:var(--green-mid)" aria-hidden="true"></i>${tr}</div>`;
+    } else if(tr.startsWith('- ')){
+      html+=`<div class="resp-li"><span class="resp-li-dot">&#8227;</span><span class="resp-body">${tr.slice(2)}</span></div>`;
+    } else {
+      html+=`<div class="resp-body">${tr}</div>`;
+    }
+  }
+  return html;
+}
+
+function addMsg(role,text,isUser,isErr){
+  const msgs=document.getElementById('msgs');
+  const d=document.createElement('div');
+  const av=isUser
+    ?'<div class="av me"><i class="ti ti-user" aria-hidden="true"></i></div>'
+    :'<div class="av ai">'+LOGO+'</div>';
+  const bc=isErr?'bub err':(isUser?'bub me':'bub ai');
+  const content=isUser?text.replace(/\n/g,'<br>'):fmt(text);
+  d.innerHTML='<div class="msg-row'+(isUser?' u':'')+'">'+av+'<div class="'+bc+'">'+content+'</div></div>';
+  msgs.appendChild(d);
+  scrollBottom();
+}
+
+function showTyping(){
+  const msgs=document.getElementById('msgs');
+  const d=document.createElement('div');d.id='typing';
+  d.innerHTML='<div class="msg-row"><div class="av ai">'+LOGO+'</div><div class="bub ai"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div></div>';
+  msgs.appendChild(d);scrollBottom();
+}
+function rmTyping(){const t=document.getElementById('typing');if(t)t.remove();}
+
+async function dispatch(txt){
+  if(!txt||busy)return;
+  busy=true;document.getElementById('sendBtn').disabled=true;
+  addMsg('user',txt,true,false);
+  history.push({role:'user',content:txt});
+  showTyping();
+  try{
+    const res=await fetch('/api/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'llama-3.3-70b-versatile',max_tokens:900,temperature:0.4,messages:[{role:'system',content:SYS},...history]})
+    });
+    const data=await res.json();
+    if(!res.ok)throw new Error(data?.error?.message||'Server error '+res.status);
+    const reply=data.choices?.[0]?.message?.content;
+    if(!reply)throw new Error('Empty response from AI');
+    history.push({role:'assistant',content:reply});
+    rmTyping();addMsg('ai',reply,false,false);
+  }catch(err){
+    rmTyping();
+    let m=err.message||'Unknown error';
+    if(m.includes('404'))m='API route not found. Make sure api/chat.js is deployed on Vercel.';
+    addMsg('ai','Error: '+m,false,true);
+  }
+  busy=false;
+  document.getElementById('sendBtn').disabled=false;
+  document.getElementById('inp').focus();
+}
+</script>
+</body>
+</html>
